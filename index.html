@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SunGrid Pro — Solar & Battery Backup Calculator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: radial-gradient(circle at top, #1e293b, #070b14); color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .app { max-width: 920px; width: 100%; background: #0f172a; border: 1px solid #854d0e; border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.65); overflow: hidden; }
+  .top { padding: 20px 26px; background: #020617; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .tag { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #facc15; }
+  h1 { font-size: 21px; margin-top: 4px; }
+  .tabs { display: flex; background: #0f172a; padding: 4px; border-radius: 10px; border: 1px solid #1e293b; }
+  .tab { border: none; background: transparent; color: #94a3b8; padding: 7px 12px; border-radius: 7px; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .tab.active { background: #eab308; color: #090d16; }
+  .main { display: grid; grid-template-columns: 1.3fr 1fr; }
+  @media (max-width: 760px) { .main { grid-template-columns: 1fr; } }
+  .left { padding: 26px; border-right: 1px solid #1e293b; display: flex; flex-direction: column; gap: 18px; }
+  .s-box { background: #020617; border: 1px solid #1e293b; padding: 14px 16px; border-radius: 12px; }
+  .s-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.5px; }
+  .val { font-size: 17px; font-weight: 800; color: #facc15; }
+  input[type="range"] { width: 100%; accent-color: #eab308; cursor: pointer; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .m-btn { background: #020617; border: 1px solid #334155; border-radius: 10px; padding: 11px; text-align: left; color: #fff; cursor: pointer; }
+  .m-btn.active { background: rgba(234, 179, 8, 0.15); border: 2px solid #eab308; }
+  .m-btn b { display: block; font-size: 13px; color: #fef08a; }
+  .m-btn small { color: #94a3b8; font-size: 11px; }
+  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .chk { display: flex; justify-content: space-between; align-items: center; background: #020617; padding: 9px 12px; border-radius: 9px; border: 1px solid #1e293b; cursor: pointer; font-size: 12px; color: #cbd5e1; }
+  .chk input { accent-color: #eab308; width: 15px; height: 15px; }
+  .right { padding: 26px; background: #060b19; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+  .hero { background: linear-gradient(145deg, #1c1917, #0f172a); border: 1px solid #713f12; border-radius: 14px; padding: 20px; }
+  .big-num { font-size: 38px; font-weight: 900; color: #facc15; margin: 4px 0 8px; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; color: #34d399; background: rgba(16, 185, 129, 0.15); padding: 4px 12px; border-radius: 99px; }
+  .rows { display: flex; flex-direction: column; gap: 10px; font-size: 13px; margin-top: 14px; }
+  .r { display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid #1e293b; }
+  .r span { color: #94a3b8; }
+  .cta { width: 100%; background: #eab308; color: #090d16; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .cta:hover { background: #facc15; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div><span class="tag">Clean Energy & Backup Estimator</span><h1>Solar Panels & Battery System Calculator</h1></div>
+    <div class="tabs">
+      <button type="button" class="tab active" data-sym="$" data-rate="1">$ USD</button>
+      <button type="button" class="tab" data-sym="€" data-rate="0.92">€ EUR</button>
+      <button type="button" class="tab" data-sym="₴" data-rate="41.5">₴ UAH</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="left">
+      <div>
+        <span class="lbl">System Purpose</span>
+        <div class="mode-grid">
+          <button type="button" class="m-btn active" data-mode="backup"><b>Blackout Backup</b><small>Hybrid Inverter + LiFePO4</small></button>
+          <button type="button" class="m-btn" data-mode="full"><b>Full Solar Off-Grid</b><small>Roof Panels + Max Storage</small></button>
+        </div>
+      </div>
+      <div class="s-box">
+        <div class="s-head"><span class="lbl">Daily Consumption</span><span class="val" id="kwhOut">12 kWh / day</span></div>
+        <input type="range" id="kwh" min="3" max="50" step="1" value="12">
+      </div>
+      <div class="s-box">
+        <div class="s-head"><span class="lbl">Target Backup Autonomy</span><span class="val" id="hrsOut">8 hours</span></div>
+        <input type="range" id="hrs" min="2" max="48" step="2" value="8">
+      </div>
+      <div class="s-box">
+        <div class="s-head"><span class="lbl">Sun Exposure / Roof Region</span><span class="val" id="sunOut">4.5 hrs/day</span></div>
+        <input type="range" id="sun" min="2.5" max="6.5" step="0.5" value="4.5">
+      </div>
+      <div>
+        <span class="lbl">Essential Appliances Included</span>
+        <div class="apps">
+          <label class="chk"><span>Fridge + Wi-Fi + Lights</span><input type="checkbox" class="app-chk" data-w="250" checked></label>
+          <label class="chk"><span>Laptop / PC Workstation</span><input type="checkbox" class="app-chk" data-w="300" checked></label>
+          <label class="chk"><span>Gas Boiler / Heating Pump</span><input type="checkbox" class="app-chk" data-w="180" checked></label>
+          <label class="chk"><span>AC / Electric Boiler</span><input type="checkbox" class="app-chk" data-w="1500"></label>
+        </div>
+      </div>
+    </div>
+    <div class="right">
+      <div>
+        <div class="hero">
+          <div style="font-size:12px;color:#fef08a">Estimated Turnkey System Cost</div>
+          <div class="big-num" id="costOut">$3,840</div>
+          <div class="pill" id="autonomyOut">● Real Backup: 10.5 hrs at current load</div>
+        </div>
+        <div class="rows">
+          <div class="r"><span>Recommended Solar Array</span><strong id="solarKwOut">3.3 kW (6 panels)</strong></div>
+          <div class="r"><span>LiFePO4 Battery Capacity</span><strong id="batOut">5.1 kWh</strong></div>
+          <div class="r"><span>Hybrid Inverter Power</span><strong id="invOut">5.0 kW</strong></div>
+          <div class="r"><span>Active Appliance Load</span><strong id="loadOut">730 W</strong></div>
+          <div class="r" style="border:none"><span>Est. Monthly Bill Savings</span><strong id="saveOut" style="color:#34d399">$68 / mo</strong></div>
+        </div>
+      </div>
+      <button type="button" class="cta" id="exportBtn">Copy System Spec Sheet</button>
+    </div>
+  </div>
+</div>
+<script src="solar.js"></script>
+</body>
+</html>
+
